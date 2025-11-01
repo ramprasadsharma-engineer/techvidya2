@@ -21,7 +21,9 @@
 }
 
 /* Event Card with Background Image */
+/* Scroll offset for sidebar navigation */
 .event-card-new {
+  scroll-margin-top: 100px;
   border-radius: 12px;
   padding: 0;
   height: 100%;

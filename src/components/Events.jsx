@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion'
 import { useInView } from 'framer-motion'
-import { useRef } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import './Events.css'
+import EventsSidebar from './EventsSidebar'
 
 // Base URL for the brochure
 const BROCHURE_URL = "https://techvidya-2025-brochure.pages.dev/"
@@ -411,6 +412,24 @@ const eventData = [
 export default function Events() {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true, margin: "-100px" })
+  const [sidebarVisible, setSidebarVisible] = useState(false)
+
+  // Track when events section is in viewport
+  useEffect(() => {
+    const handleScroll = () => {
+      const eventsSection = document.getElementById('events')
+      if (eventsSection) {
+        const rect = eventsSection.getBoundingClientRect()
+        const isVisible = rect.top < window.innerHeight && rect.bottom > 0
+        setSidebarVisible(isVisible)
+      }
+    }
+
+    window.addEventListener('scroll', handleScroll)
+    handleScroll() // Check initial state
+    
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
 
   return (
     <section className="section events-section" id="events" ref={ref}>
@@ -423,10 +442,13 @@ export default function Events() {
         EVENTS
       </motion.h2>
 
+      <EventsSidebar eventData={eventData} isVisible={sidebarVisible} />
+
       <div className="events-grid">
         {eventData.map((event, index) => (
           <motion.div
             key={event.id}
+            id={`event-${event.id}`}
             className="event-card-new glass"
             initial={{ opacity: 0, y: 50 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
